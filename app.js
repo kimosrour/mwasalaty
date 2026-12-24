@@ -56,6 +56,9 @@
     back: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
     walk: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.6" r="1.9"/><path d="M11 21l1.6-5.2-2-2 .9-4.6 2.6 2.2 2.4.9"/><path d="m10.5 8.6-2.2 3.2"/></svg>',
     share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.7 6.8M8.3 13.2l7.4 4"/></svg>',
+    metro: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.6" y="3.2" width="12.8" height="11.6" rx="3.4"/><path d="M5.6 9.4h12.8"/><path d="M9.3 12.4h.01M14.7 12.4h.01"/><path d="M9 14.8v2.6M15 14.8v2.6"/><path d="M4.6 20.6h14.8"/></svg>',
+    bus: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="10.4" rx="2.2"/><path d="M6.6 8.2h3.6v3.2H6.6zM12.8 8.2h4.2v3.2h-4.2z"/><circle cx="7.8" cy="18.2" r="1.7"/><circle cx="16.2" cy="18.2" r="1.7"/></svg>',
+    minibus: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 15.6V8.4a2.4 2.4 0 0 1 2.4-2.4h8.4c1.1 0 2.1.6 2.7 1.5l1.5 2.4c.4.6.6 1.3.6 2v3.7"/><path d="M13.2 6.2l3.4 5.4"/><path d="M6.4 8.6h5.2v2.8H6.4z"/><circle cx="8" cy="17.8" r="1.7"/><circle cx="16" cy="17.8" r="1.7"/></svg>',
     change: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h11a4 4 0 0 1 0 8H8"/><path d="m7 6 3 3-3 3"/></svg>'
   };
 
@@ -75,7 +78,7 @@
       '<button class="dbtn" id="dkbtn" aria-label="الوضع الليلي">' + (dark ? IC.sun : IC.moon) + '</button>' +
       '</div>' +
       '<div class="hdr-sub">' +
-      '<span class="pill">مترو</span><span class="pill">أتوبيس</span><span class="pill">ميكروباص</span>' +
+      '<span class="pill">' + IC.metro + 'مترو</span><span class="pill">' + IC.bus + 'أتوبيس</span><span class="pill">' + IC.minibus + 'ميكروباص</span>' +
       '<span class="pill" style="margin-inline-start:auto">القاهرة والجيزة</span>' +
       '</div>' +
       '</header>';
