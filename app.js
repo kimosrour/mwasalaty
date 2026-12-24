@@ -6,23 +6,70 @@
   var ENG = null, META = null;
 
   /* ---------------- theme ---------------- */
+  // order: an explicit ?theme= link, then the user's own pick, then the phone.
   var forced = P.get('theme');
-  if (forced === 'dark' || forced === 'light') {
-    try { localStorage.setItem('mw-theme', forced); } catch (e) { }
+  if (forced !== 'dark' && forced !== 'light') forced = null;
+
+  function picked() {
+    try {
+      var v = localStorage.getItem('mw-theme');
+      return v === 'dark' || v === 'light' ? v : null;
+    } catch (e) { return null; }
   }
-  var stored = null;
-  try { stored = localStorage.getItem('mw-theme'); } catch (e) { }
-  var dark = stored === 'dark' || (!stored && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
-  if (forced) dark = forced === 'dark';
+
+  // the app passes the phone's own mode in ?sys= and pushes later changes through
+  // window.mwSystemTheme; in a plain browser prefers-color-scheme answers instead
+  function sysStored() {
+    try {
+      var v = localStorage.getItem('mw-sys');
+      return v === 'dark' || v === 'light' ? v : null;
+    } catch (e) { return null; }
+  }
+  function sysSet(m) {
+    try { localStorage.setItem('mw-sys', m === 'dark' ? 'dark' : 'light'); } catch (e) { }
+  }
+  var sysParam = P.get('sys');
+  if (sysParam === 'dark' || sysParam === 'light') sysSet(sysParam);
+  function sysDark() {
+    var v = (sysParam === 'dark' || sysParam === 'light') ? sysParam : sysStored();
+    if (v) return v === 'dark';
+    return !!(window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
+  }
+
+  var dark = forced ? forced === 'dark' : (picked() ? picked() === 'dark' : sysDark());
   document.documentElement.classList.toggle('dark', dark);
 
-  function applyTheme(d) {
+  function tellApp(d) {
+    try {
+      if (window.AndroidTheme && AndroidTheme.theme) AndroidTheme.theme(d ? 'dark' : 'light');
+    } catch (e) { }
+  }
+
+  function applyTheme(d, store) {
     dark = d;
     document.documentElement.classList.toggle('dark', d);
-    try { localStorage.setItem('mw-theme', d ? 'dark' : 'light'); } catch (e) { }
+    if (store) {
+      try { localStorage.setItem('mw-theme', d ? 'dark' : 'light'); } catch (e) { }
+    }
     var b = document.getElementById('dkbtn');
     if (b) b.innerHTML = d ? IC.sun : IC.moon;
+    tellApp(d);
   }
+
+  // the phone's mode decides only while the user has not picked one by hand
+  window.mwSystemTheme = function (m) {
+    sysSet(m);
+    if (!picked()) applyTheme(m === 'dark', false);
+  };
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme:dark)');
+    // in the app the ?sys= value and window.mwSystemTheme are authoritative,
+    // so the WebView's own media query never overrides them
+    var onSys = function (e) { if (!sysParam && !picked()) applyTheme(e.matches, false); };
+    if (mq.addEventListener) mq.addEventListener('change', onSys);
+    else if (mq.addListener) mq.addListener(onSys);
+  }
+  tellApp(dark);
 
   /* ---------------- helpers ---------------- */
   function esc(s) {
@@ -107,7 +154,10 @@
       'التغطية: القاهرة والجيزة بس — ' + m.lines + ' خط و' + m.stops + ' محطة. ' +
       'أسعار الميكروباص والأتوبيس مش معلنة رسميًا، فبنكتب «اسأل السواق».' +
       '<div class="sign">' +
-      '<div class="sig">Kimo SrOur</div>' +
+      '<div class="fbl">للتواصل مع مصمم التطبيق</div>' +
+      '<a class="fba" href="https://www.facebook.com/KimoSrOurr" target="_blank" rel="noopener">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.6 15.4l.5-3.4h-3.2V9.9c0-1 .4-1.9 1.9-1.9h1.5V5.1s-1.3-.2-2.6-.2c-2.7 0-4.4 1.6-4.4 4.5V12H7.6v3.4h2.7v8.1c.6.1 1.1.1 1.7.1s1.2 0 1.7-.1v-8.1h2.9z"/></svg>' +
+      '<span>Kimo SrOur</span></a>' +
       '</div>' +
       '</footer>';
   }
@@ -146,7 +196,7 @@
 
   function wireHeader() {
     var b = document.getElementById('dkbtn');
-    if (b) b.onclick = function () { applyTheme(!dark); };
+    if (b) b.onclick = function () { applyTheme(!dark, true); };
     var sh = document.getElementById('share');
     if (sh) sh.onclick = shareApp;
     var back = document.getElementById('back');
