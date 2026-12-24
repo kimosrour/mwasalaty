@@ -139,11 +139,6 @@
   }
 
   /* ---------------- home ---------------- */
-  var QUICK = [
-    ['المعادي', 'مدينة نصر'], ['رمسيس', 'التحرير'], ['الدقي', 'العباسية'],
-    ['المنيب', 'رمسيس'], ['المهندسين', 'مصر الجديدة'], ['المعادي', 'الجيزة']
-  ];
-
   function brtCard() {
     var l = null;
     ENG.lines.forEach(function (o) {
@@ -166,11 +161,6 @@
         '<span class="lgo">' + IC.chev + '</span></a>';
     }).join('');
 
-    var chips = QUICK.map(function (q) {
-      return '<button class="chip" data-from="' + esc(q[0]) + '" data-to="' + esc(q[1]) + '">' +
-        esc(q[0]) + '<span class="ar">←</span>' + esc(q[1]) + '</button>';
-    }).join('');
-
     return headerHTML('') +
       '<div class="searchcard">' +
       '<div class="field"><span class="dot o"></span><input id="q-from" placeholder="انت فين؟" autocomplete="off"></div>' +
@@ -180,8 +170,6 @@
       '<div class="hint">مترو · أتوبيس · ميكروباص — القاهرة والجيزة</div>' +
       '<div class="sugg" id="sugg"></div>' +
       '</div>' +
-      '<section class="sec"><div class="sec-h"><h2>مشاوير بنعملها كتير</h2></div>' +
-      '<div class="chips">' + chips + '</div></section>' +
       '<section class="sec"><div class="sec-h"><h2>خطوط المترو</h2><span>الخطوط الثلاثة</span></div>' + metro + '</section>' +
       brtCard() +
       '<section class="sec"><div class="sec-h"><h2>دوّر على خط</h2><span>بالرقم أو بالاسم</span></div>' +
@@ -240,13 +228,6 @@
     document.getElementById('go').onclick = go;
     [f, t].forEach(function (i) {
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    });
-
-    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
-      c.onclick = function () {
-        location.href = '?from=' + encodeURIComponent(c.dataset.from) + '&to=' + encodeURIComponent(c.dataset.to) +
-          (forced ? '&theme=' + forced : '');
-      };
     });
 
     var ql = document.getElementById('q-line'), lres = document.getElementById('lres');
