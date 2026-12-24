@@ -341,3 +341,14 @@ html.dark .myroute .st{color:#EAF1FF}
   text-align:center;padding:11px 14px;border-radius:12px;opacity:0;transform:translateY(8px);
   transition:opacity .18s,transform .18s;pointer-events:none;z-index:50;max-width:420px;margin:0 auto}
 #toast.on{opacity:1;transform:none}
+
+/* designer name effect (adapted to this page: .ftr .sign .fba, dark = .dark) */
+.ftr .sign .fba{color:#C97A00;text-decoration:none;padding:4px 9px;border-radius:999px;
+  text-shadow:0 0 10px rgba(255,176,32,.35);
+  transition:transform .30s cubic-bezier(.2,1.6,.4,1),box-shadow .30s ease,background .22s ease,color .22s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dark .ftr .sign .fba{color:#FFC24D;text-shadow:0 0 12px rgba(255,176,32,.45)}
+.ftr .sign .fba:active{transform:scale(.93);color:#FFB020;background:rgba(255,176,32,.16);
+  box-shadow:0 0 0 3px rgba(255,176,32,.22),0 0 20px rgba(255,176,32,.5);
+  transition:transform .09s ease-out,box-shadow .09s ease-out,background .09s ease-out}
+.dark .ftr .sign .fba:active{color:#FFB020}
