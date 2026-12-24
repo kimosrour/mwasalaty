@@ -346,3 +346,4 @@ html.dark .myroute .st{color:#EAF1FF}
 .ftr .sign .sig{display:inline-block;text-decoration:none;font-family:"Space Grotesk",Cairo,system-ui,sans-serif;
   font-weight:300;font-size:11.5px;letter-spacing:2.4px;color:#A98436}
 .dark .ftr .sign .sig{color:#C6A567}
+@font-face{font-family:"Space Grotesk";src:url(spacegrotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
