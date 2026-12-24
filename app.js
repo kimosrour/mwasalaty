@@ -107,9 +107,7 @@
       'التغطية: القاهرة والجيزة بس — ' + m.lines + ' خط و' + m.stops + ' محطة. ' +
       'أسعار الميكروباص والأتوبيس مش معلنة رسميًا، فبنكتب «اسأل السواق».' +
       '<div class="sign">' +
-      '<a class="fba" href="https://www.facebook.com/KimoSrOurr" target="_blank" rel="noopener">' +
-      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.6 15.4l.5-3.4h-3.2V9.9c0-1 .4-1.9 1.9-1.9h1.5V5.1s-1.3-.2-2.6-.2c-2.7 0-4.4 1.6-4.4 4.5V12H7.6v3.4h2.7v8.1c.6.1 1.1.1 1.7.1s1.2 0 1.7-.1v-8.1h2.9z"/></svg>' +
-      '<span>Kimo SrOur</span></a>' +
+      '<a class="sig" href="https://www.facebook.com/KimoSrOurr" target="_blank" rel="noopener">Kimo SrOur</a>' +
       '</div>' +
       '</footer>';
   }
