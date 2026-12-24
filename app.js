@@ -171,7 +171,7 @@
       '<div class="field"><span class="dot o"></span><input id="q-from" placeholder="انت فين؟" autocomplete="off"></div>' +
       '<div class="swaprow"><button class="swap" id="swap" aria-label="اعكس">' + IC.swap + '</button></div>' +
       '<div class="field"><span class="dot d"></span><input id="q-to" placeholder="رايح فين؟" autocomplete="off"></div>' +
-      '<button class="cta" id="go">هات الطريق <span style="font-size:13px">←</span></button>' +
+      '<button class="cta" id="go">عرفني الطريق <span style="font-size:13px">←</span></button>' +
       '<div class="hint">مترو · أتوبيس · ميكروباص — القاهرة والجيزة</div>' +
       '<div class="sugg" id="sugg"></div>' +
       '</div>' +
