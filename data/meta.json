@@ -1,0 +1,39 @@
+{
+ "stops": 3111,
+ "lines": 1790,
+ "road_lines": 1780,
+ "metro_lines": 10,
+ "metro_stations": 84,
+ "brt_stations": 30,
+ "built": "2026-12-24",
+ "feeds": [
+  {
+   "name": "Transport for Cairo — Greater Cairo road transport GTFS",
+   "version": "cairo (fieldwork 2019–2023)",
+   "service": "2025",
+   "url": "https://data.transportforcairo.com/data/?kw=Greater+Cairo+Region",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "name": "Cairo Governorate — metro station lists and ticket tariff",
+   "version": "page as published 2026",
+   "url": "https://cairo.gov.eg/ar/governorate-services/transportation-services/metro/",
+   "licence": "official government publication"
+  },
+  {
+   "name": "Cairo Metro (operator) — line 2 running facts",
+   "url": "https://cairometro.gov.eg/ar/operations/2",
+   "licence": "official operator page"
+  },
+  {
+   "name": "BRT — published route list (وزارة النقل via Cairo24 26 Sep 2026, Youm7 29 Sep 2026, Cairo360 17 Nov 2026) and presidency.eg for interchanges",
+   "url": "https://www.cairo24.com/2501301",
+   "licence": "press-published official statements; positions approximate, from OSM"
+  },
+  {
+   "name": "OpenStreetMap via Wikidata — station coordinates",
+   "url": "https://www.wikidata.org/",
+   "licence": "ODbL"
+  }
+ ]
+}
