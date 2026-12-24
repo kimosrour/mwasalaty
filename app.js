@@ -202,8 +202,9 @@
       if (!hits.length) { closeSugg(); return; }
       active = input;
       sugg.innerHTML = hits.map(function (h, n) {
+        var pl = ENG.places[h.place];
         return '<button data-n="' + n + '"><span>' + esc(h.name) + '</span>' +
-          '<span class="sub">' + esc(ENG.stops[h.i][1]) + '</span></button>';
+          '<span class="sub">' + esc(ENG.stops[pl.stops[0]][1] || '') + '</span></button>';
       }).join('');
       sugg.classList.add('on');
       Array.prototype.forEach.call(sugg.querySelectorAll('button'), function (b, n) {
@@ -260,14 +261,10 @@
   }
 
   /* ---------------- route view ---------------- */
-  function stepHTML(s) {
-    return '<div class="step ' + s.cls + '" style="--rc:' + (s.color || '#0A2A66') + '">' +
+  function stepShell(cls, color, inner) {
+    return '<div class="step ' + cls + '" style="--rc:' + (color || '#0A2A66') + '">' +
       '<div class="rail"><i></i></div>' +
-      '<div class="body">' +
-      '<div class="row1">' + (s.badge || '') + (s.fare ? s.fare : '') + '</div>' +
-      (s.title ? '<div class="ttl">' + (s.icon ? '<span class="ic">' + s.icon + '</span>' : '') + s.title + '</div>' : '') +
-      (s.sub ? '<div class="sub">' + s.sub + '</div>' : '') +
-      '</div></div>';
+      '<div class="body">' + inner + '</div></div>';
   }
 
   function badgeHTML(l) {
@@ -275,49 +272,90 @@
       esc(l.ref || l.mode) + '</span>';
   }
 
-  function buildSteps(opt, originAnchor, destAnchor) {
+  function walkWord(m) {
+    var mn = Math.max(1, Math.round(m / 72));
+    return (mn > 2 ? '~' : '') + mins(mn);
+  }
+
+  function legFareTxt(f) {
+    return f.known ? '<span class="fare">' + f.egp + ' جنيه</span>'
+      : '<span class="fare unk">اسأل السواق</span>';
+  }
+
+  function buildSteps(opt, fromPlace, toPlace) {
     var out = [];
     var first = opt.legs[0], last = opt.legs[opt.legs.length - 1];
-    var d1 = ENG.dist(ENG.stops[originAnchor].slice(2), ENG.stops[first.from].slice(2));
-    out.push({
-      cls: 'walk',
-      icon: IC.walk,
-      title: d1 < 150 ? 'محطة ' + esc(ENG.stops[first.from][0]) + ' على بعد خطوات'
-        : 'امشي ' + (walkMin(d1) > 2 ? '~' : '') + mins(walkMin(d1)) + ' لـ ' + esc(ENG.stops[first.from][0]),
-      sub: d1 > 900 ? 'المسافة ~' + (d1 / 1000).toFixed(1) + ' كم' : ''
-    });
+    var fromName = ENG.places[fromPlace].name, toName = ENG.places[toPlace].name;
+    var startStop = ENG.stops[first.from][0], endStop = ENG.stops[last.to][0];
 
+    // 1. get to the first stop
+    var d1 = 0, best = Infinity;
+    ENG.places[fromPlace].stops.forEach(function (si) {
+      var d = ENG.dist(ENG.stops[si].slice(2), ENG.stops[first.from].slice(2));
+      if (d < best) best = d;
+    });
+    d1 = best === Infinity ? 0 : best;
+    out.push(stepShell('walk', '', '<div class="walkl">' + IC.walk +
+      (d1 < 180 ? ' <b>' + esc(startStop) + '</b> قدامك على طول'
+        : ' امشي ' + walkWord(d1) + ' لـ <b>' + esc(startStop) + '</b>') +
+      (d1 >= 180 ? '<span class="dist">~' + Math.round(d1 / 50) * 50 + ' متر</span>' : '') +
+      '</div>'));
+
+    // 2. rides and changes
     opt.legs.forEach(function (leg, n) {
       var l = leg.line, f = ENG.legFare(leg);
-      out.push({
-        cls: 'ride', color: l.color,
-        badge: badgeHTML(l),
-        fare: '<span class="fare ' + (f.known ? '' : 'unk') + '">' + fareTxt(f) + '</span>',
-        title: esc(l.name),
-        sub: 'اركب من <b>' + esc(ENG.stops[leg.from][0]) + '</b> — انزل في <b>' + esc(ENG.stops[leg.to][0]) + '</b>' +
-          '<br>' + stopsTxt(leg.stops) + ' · ~' + mins(ENG.legMinutes(leg)) + '' +
-          (l.hw && l.hw <= 30 ? ' · كل ~' + l.hw + ' دقيقة' : '')
-      });
+      out.push(stepShell('ride', l.color,
+        '<div class="rhead">' + badgeHTML(l) + '<b class="lname">' + esc(l.name) + '</b>' + legFareTxt(f) + '</div>' +
+        '<div class="strow"><span class="lbl">اركب من</span><b class="stn">' + esc(ENG.stops[leg.from][0]) + '</b></div>' +
+        '<div class="strow"><span class="lbl">انزل في</span><b class="stn">' + esc(ENG.stops[leg.to][0]) + '</b></div>' +
+        '<div class="meta">' + stopsTxt(leg.stops) + ' · ~' + mins(ENG.legMinutes(leg)) +
+        (l.hw && l.hw <= 30 ? ' · كل ~' + l.hw + ' دقيقة' : '') + '</div>'));
+
       if (n < opt.legs.length - 1) {
         var nxt = opt.legs[n + 1];
         var d = ENG.dist(ENG.stops[leg.to].slice(2), ENG.stops[nxt.from].slice(2));
-        out.push({
-          cls: 'change', icon: IC.change,
-          title: 'غيّر في ' + esc(ENG.stops[leg.to][0]),
-          sub: d > 60 ? 'امشي ~' + mins(walkMin(d)) + ' للخط التاني' : 'الخط التاني من نفس المكان'
-        });
+        var a = l.ref || l.mode, b = nxt.line.ref || nxt.line.mode;
+        out.push(stepShell('change', '',
+          '<div class="chg"><b>غيّر في ' + esc(ENG.stops[leg.to][0]) + '</b>' +
+          '<span>من ' + esc(a) + ' لـ ' + esc(b) + ' · ' +
+          (d > 120 ? 'امشي ' + walkWord(d) + ' للمحطة التانية' : 'نفس المحطة') + '</span></div>'));
       }
     });
 
-    var d2 = ENG.dist(ENG.stops[last.to].slice(2), ENG.stops[destAnchor].slice(2));
-    out.push({
-      cls: 'walk',
-      icon: IC.walk,
-      title: d2 < 150 ? 'وصلت — ' + esc(ENG.stops[destAnchor][0]) + ' قدامك'
-        : 'امشي ' + (walkMin(d2) > 2 ? '~' : '') + mins(walkMin(d2)) + ' لـ ' + esc(ENG.stops[destAnchor][0]),
-      sub: ''
+    // 3. the last bit
+    var d2 = 0, best2 = Infinity;
+    ENG.places[toPlace].stops.forEach(function (si) {
+      var d = ENG.dist(ENG.stops[si].slice(2), ENG.stops[last.to].slice(2));
+      if (d < best2) best2 = d;
     });
-    return out.map(stepHTML).join('');
+    d2 = best2 === Infinity ? 0 : best2;
+    out.push(stepShell('walk end', '', '<div class="walkl">' + IC.walk +
+      (d2 < 180 ? ' وصلت <b>' + esc(toName) + '</b> — ' + esc(endStop) + ' قدامك'
+        : ' من ' + esc(endStop) + ' امشي ' + walkWord(d2) + ' جوه <b>' + esc(toName) + '</b>') +
+      (d2 >= 180 ? '<span class="dist">~' + Math.round(d2 / 50) * 50 + ' متر</span>' : '') +
+      '</div>'));
+    return out.join('');
+  }
+
+  function pathHTML(opt, fromPlace, toPlace) {
+    var stopsOnPath = [ENG.places[fromPlace].name];
+    opt.legs.forEach(function (leg, n) {
+      if (n < opt.legs.length - 1) stopsOnPath.push(ENG.stops[leg.to][0]);
+    });
+    stopsOnPath.push(ENG.places[toPlace].name);
+    return '<div class="path">' + stopsOnPath.map(function (s, n) {
+      var cls = 'st' + (n > 0 && n < stopsOnPath.length - 1 ? ' chg' : '');
+      var tag = n > 0 && n < stopsOnPath.length - 1 ? '<i>غيّر هنا</i>' : '';
+      return (n ? '<em>←</em>' : '') + '<span class="' + cls + '">' + esc(s) + tag + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function fareSummary(opt) {
+    if (opt.fare > 0 && opt.unknownFare > 0) {
+      return '<span class="kpi cash big">' + opt.fare + ' جنيه <i>+ الباقي اسأل السواق</i></span>';
+    }
+    if (opt.fare > 0) return '<span class="kpi cash big">' + opt.fare + ' جنيه</span>';
+    return '<span class="kpi gold big">اسأل السواق</span>';
   }
 
   function routeHTML(fromQ, toQ) {
@@ -329,7 +367,8 @@
         'الداتا بتغطي القاهرة والجيزة، والمحطات بأسماء المواقف. جرّب اسم منطقة أو ميدان أقرب، ' +
         'زي «رمسيس» أو «المعادي».</div>' + footerHTML();
     }
-    var res = ENG.search(a.map(function (h) { return h.i; }), b.map(function (h) { return h.i; }), 4);
+    var opts = { destWalk: b[0].alias ? 1200 : 800 };
+    var res = ENG.search(a[0].place, b[0].place, 4, opts);
 
     if (!res.length) {
       return topbarHTML(a[0].name, 'لـ ' + b[0].name) +
@@ -340,31 +379,33 @@
 
     var best = res[0];
     var changes = best.legs.length - 1;
-    var fareKnown = best.fare > 0;
-    var fareChip = fareKnown
-      ? '<span class="kpi cash big">' + best.fare + ' جنيه</span>'
-      : '<span class="kpi gold big">اسأل السواق</span>';
-    var legBadges = best.legs.map(function (l) {
-      return '<span class="lbadge" style="background:' + l.line.color + '">' + esc(l.line.ref || l.line.mode) + '</span>';
-    }).join('<em>←</em>');
+
+    var fromTxt = fromQ.trim(), toTxt = toQ.trim();
     var summary = '<div class="summary">' +
       '<div class="sum-h"><div class="sum-t"><b>~' + mins(best.minutes) + '</b>' +
       '<span>' + (changes ? (changes === 1 ? 'تغيير واحد' : changes + ' تغييرات') : 'من غير تغيير') +
-      ' · من ' + esc(a[0].name) + ' لـ ' + esc(b[0].name) + '</span></div>' + fareChip + '</div>' +
-      '<div class="legs">' + legBadges + '</div></div>';
+      ' · ' + esc(fromTxt) + ' ← ' + esc(toTxt) + '</span></div>' +
+      fareSummary(best) + '</div>' +
+      pathHTML(best, a[0].place, b[0].place) +
+      '</div>';
 
-    var alts = res.slice(1, 3).map(function (o, n) {
+    var alts = res.slice(1, 4).map(function (o, n) {
       var lbl = o.legs.map(function (l) { return l.line.ref || l.line.mode; }).join(' ← ');
-      var f = o.legs[0];
       var via = o.legs.length > 1 ? ' · غيّر في ' + esc(ENG.stops[o.legs[0].to][0]) : ' · مباشر';
+      var fare = o.fare > 0 ? o.fare + ' جنيه' : 'اسأل السواق';
       return '<div class="alt" data-n="' + (n + 1) + '"><div class="n"><b>' + esc(lbl) + '</b>' +
-        '<span>~' + mins(o.minutes) + via + ' · من ' + esc(ENG.stops[f.from][0]) + '</span></div>' +
+        '<span>~' + mins(o.minutes) + via + ' · ' + fare + '</span></div>' +
         '<span class="lgo">' + IC.chev + '</span></div>';
     }).join('');
 
-    return topbarHTML(a[0].name, 'لـ ' + b[0].name) +
+    var walkNote = best.walkM > 400
+      ? '<div class="note soft">المشوار فيه مشي ~' + Math.round(best.walkM / 50) * 50 + ' متر في الأول أو الآخر — لو معاك شنط خد ميكروباص قصير.</div>'
+      : '';
+
+    return topbarHTML(fromTxt, 'لـ ' + toTxt) +
       summary +
-      '<div class="tl">' + buildSteps(best, a[0].i, b[0].i) + '</div>' +
+      '<div class="tl">' + buildSteps(best, a[0].place, b[0].place) + '</div>' +
+      walkNote +
       (alts ? '<section class="sec"><div class="sec-h"><h2>بدائل</h2></div>' + alts + '</section>' : '') +
       '<div class="note"><b>الأسعار:</b> المترو بسعر المحافظة الرسمي حسب عدد المحطات. ' +
       'الميكروباص والأتوبيس مفيش لهم سعر معلن في الداتا، فبنكتب «اسأل السواق» بدل ما نخمّن.' +
