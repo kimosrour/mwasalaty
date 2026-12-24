@@ -226,6 +226,16 @@ html.dark .step.change .ttl{color:#FFC65C}
   padding:10px 12px;font-size:11.8px;font-weight:600;color:#7A4A00;line-height:1.6;
 }
 html.dark .note{color:#FFD79A}
+
+/* ---- empty / error state: readable in both themes ---- */
+.empty{margin:14px 12px 0;background:#FFF2F1;border:1px solid #F5C4BE;border-radius:14px;
+  padding:12px 13px;display:flex;flex-direction:column;gap:4px;line-height:1.7}
+.empty b{font-size:13.5px;font-weight:800;color:#7E150D}
+.empty span{font-size:12px;font-weight:600;color:#9C3A31}
+.empty.inline{margin:10px 0 2px;padding:10px 12px}
+html.dark .empty{background:#2A1417;border-color:#4E2529}
+html.dark .empty b{color:#FFE4E0}
+html.dark .empty span{color:#F2B6AF}
 .note b{font-weight:800}
 
 /* line view */
@@ -307,7 +317,7 @@ html.dark .note.soft{background:#151E2E}
 .ftr .sign .fb{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
   color:#1B74E4;text-decoration:none;background:#E8F0FE;border:1px solid #C7DCFB;border-radius:10px;padding:5px 10px}
 html.dark .ftr .sign .fb{color:#9CC3FF;background:#16233A;border-color:#26395C}
-.ftr .sign .sig{font-family:'SigScript',Georgia,serif;font-style:italic;font-size:15px;line-height:1.35;color:var(--navy);opacity:.85;direction:ltr;letter-spacing:.2px}
+.ftr .sign .sig{font-family:'SigScript',Georgia,serif;font-style:italic;font-size:13px;line-height:1.35;color:var(--navy);opacity:.85;direction:ltr;letter-spacing:.2px}
 html.dark .ftr .sign .sig{color:#EAF1FF}
 
 /* ---- share button, saved routes, toast ---- */

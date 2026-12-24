@@ -347,7 +347,7 @@
           '<span class="lbadge ' + modeClass(l) + '">' + esc(l.ref || l.mode) + '</span>' +
           '<span class="lmeta"><b>' + esc(l.name) + '</b><i>' + esc(l.mode) + ' · ' + l.stops.length + ' محطة</i></span>' +
           '<span class="lgo">' + IC.chev + '</span></a>';
-      }).join('') : '<div style="font-size:12px;color:var(--muted);padding:4px 2px">مفيش خط بالاسم ده في الداتا</div>';
+      }).join('') : '<div class="empty inline"><b>مفيش خط بالاسم ده في الداتا.</b></div>';
     });
   }
 
@@ -454,18 +454,18 @@
     if (!a.length || !b.length) {
       var missing = !a.length ? fromQ : toQ;
       return topbarHTML(fromQ, 'لـ ' + toQ) +
-        '<div class="note" style="margin-top:14px"><b>مش لاقي «' + esc(missing) + '» في الداتا.</b><br>' +
-        'الداتا بتغطي القاهرة والجيزة، والمحطات بأسماء المواقف. جرّب اسم منطقة أو ميدان أقرب، ' +
-        'زي «رمسيس» أو «المعادي».</div>' + footerHTML();
+        '<div class="empty"><b>مش لاقي «' + esc(missing) + '» في الداتا.</b>' +
+        '<span>الداتا بتغطي القاهرة والجيزة، والمحطات بأسماء المواقف. جرّب اسم منطقة أو ميدان أقرب، ' +
+        'زي «رمسيس» أو «المعادي».</span></div>' + footerHTML();
     }
     var opts = { destWalk: b[0].alias ? 1200 : 800 };
     var res = ENG.search(a[0].place, b[0].place, 4, opts);
 
     if (!res.length) {
       return topbarHTML(a[0].name, 'لـ ' + b[0].name) +
-        '<div class="note" style="margin-top:14px"><b>مفيش طريق في الداتا بين الاتنين دول.</b><br>' +
-        'الخطوط اللي عندنا من مسح ميداني للقاهرة والجيزة، وفي وصلات ناقصة. جرّب نقطة أقرب، ' +
-        'أو شوف الخطوط اللي بتعدي جنبك من «دوّر على خط».</div>' + footerHTML();
+        '<div class="empty"><b>مفيش طريق في الداتا بين الاتنين دول.</b>' +
+        '<span>الخطوط اللي عندنا من مسح ميداني للقاهرة والجيزة، وفي وصلات ناقصة. جرّب نقطة أقرب، ' +
+        'أو شوف الخطوط اللي بتعدي جنبك من «دوّر على خط».</span></div>' + footerHTML();
     }
 
     var best = res[0];
@@ -507,7 +507,7 @@
   /* ---------------- line view ---------------- */
   function lineHTML(id) {
     var l = ENG.lines[id];
-    if (!l) return topbarHTML('خط مش موجود', '') + footerHTML();
+    if (!l) return topbarHTML('خط مش موجود', '') + '<div class="empty"><b>الخط ده مش في الداتا.</b></div>' + footerHTML();
 
     var inter = [];
     var isMetro = l.mode === 'مترو';
@@ -597,6 +597,6 @@
     META = out[2];
     render();
   }).catch(function (e) {
-    view.innerHTML = '<div class="note" style="margin:20px 12px">مش قادر أحمّل الداتا. ' + esc(e.message) + '</div>';
+    view.innerHTML = '<div class="empty" style="margin:20px 12px"><b>مش قادر أحمّل الداتا.</b><span>' + esc(e.message) + '</span></div>';
   });
 })();
