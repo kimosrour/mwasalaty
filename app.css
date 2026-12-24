@@ -313,12 +313,12 @@ html.dark .path .st.chg{background:#2A2110;border-color:#4A3A16;color:#FFC65C}
 html.dark .note.soft{background:#151E2E}
 
 /* ---- footer: designer contact + signature ---- */
-.ftr .sign{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.ftr .sign .fb{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
-  color:#1B74E4;text-decoration:none;background:#E8F0FE;border:1px solid #C7DCFB;border-radius:10px;padding:5px 10px}
-html.dark .ftr .sign .fb{color:#9CC3FF;background:#16233A;border-color:#26395C}
-.ftr .sign .sig{font-family:'SigScript',Georgia,serif;font-style:italic;font-size:13px;line-height:1.35;color:var(--navy);opacity:.85;direction:ltr;letter-spacing:.2px}
-html.dark .ftr .sign .sig{color:#EAF1FF}
+.ftr .sign{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.ftr .sign .fbl{font-size:11.5px;font-weight:700;color:var(--muted)}
+.ftr .sign .fba{direction:ltr;display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+  font-size:12.5px;font-weight:800;color:var(--navy)}
+.ftr .sign .fba svg{width:15px;height:15px;display:block;flex:0 0 auto}
+html.dark .ftr .sign .fba{color:#FFC24D}
 
 /* ---- share button, saved routes, toast ---- */
 .hdr-top .dbtn + .dbtn{margin-inline-start:6px}
