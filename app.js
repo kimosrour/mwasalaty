@@ -55,6 +55,7 @@
     chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>',
     back: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
     walk: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.6" r="1.9"/><path d="M11 21l1.6-5.2-2-2 .9-4.6 2.6 2.2 2.4.9"/><path d="m10.5 8.6-2.2 3.2"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.7 6.8M8.3 13.2l7.4 4"/></svg>',
     change: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h11a4 4 0 0 1 0 8H8"/><path d="m7 6 3 3-3 3"/></svg>'
   };
 
@@ -70,6 +71,7 @@
       '<div class="hdr-top">' +
       '<div class="mark">' + LOGO + '</div>' +
       '<div class="brand"><h1>مواصلاتي</h1><p>من هنا لهناك</p></div>' +
+      '<button class="dbtn" id="share" aria-label="شارك مواصلاتي">' + IC.share + '</button>' +
       '<button class="dbtn" id="dkbtn" aria-label="الوضع الليلي">' + (dark ? IC.sun : IC.moon) + '</button>' +
       '</div>' +
       '<div class="hdr-sub">' +
@@ -110,9 +112,43 @@
       '</footer>';
   }
 
+  function shareApp() {
+    var text = 'مواصلاتي — اعرف طريقك في القاهرة والجيزة بالمترو والأتوبيس والميكروباص';
+    var url = 'https://kimosrour.github.io/mwasalaty/';
+    if (window.AndroidShare && typeof window.AndroidShare.share === 'function') {
+      window.AndroidShare.share(text + ' ' + url);
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ title: 'مواصلاتي', text: text, url: url }).catch(function () { });
+      return;
+    }
+    var done = function () { toast('اتنسخ اللينك — ابعته لأي حد'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text + ' ' + url).then(done, function () { toast(url); });
+    } else {
+      toast(url);
+    }
+  }
+
+  function toast(msg) {
+    var d = document.getElementById('toast');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'toast';
+      document.body.appendChild(d);
+    }
+    d.textContent = msg;
+    d.classList.add('on');
+    clearTimeout(d._t);
+    d._t = setTimeout(function () { d.classList.remove('on'); }, 2600);
+  }
+
   function wireHeader() {
     var b = document.getElementById('dkbtn');
     if (b) b.onclick = function () { applyTheme(!dark); };
+    var sh = document.getElementById('share');
+    if (sh) sh.onclick = shareApp;
     var back = document.getElementById('back');
     if (back) back.onclick = function () { location.href = location.pathname; };
   }
@@ -152,6 +188,45 @@
       '<span class="lgo">' + IC.chev + '</span></a></section>';
   }
 
+  /* ---------------- saved routes (device only) ---------------- */
+  var SAVED_KEY = 'mw-saved';
+
+  function getSaved() {
+    try {
+      var a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function (r) { return r && r.from && r.to; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function setSaved(list) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) { }
+  }
+
+  function renderSaved() {
+    var box = document.getElementById('mine');
+    var list = document.getElementById('minelist');
+    if (!box || !list) return;
+    var saved = getSaved();
+    if (!saved.length) { box.hidden = true; list.innerHTML = ''; return; }
+    box.hidden = false;
+    list.innerHTML = saved.map(function (r, n) {
+      return '<div class="myrow">' +
+        '<a class="myroute" href="?from=' + encodeURIComponent(r.from) + '&to=' + encodeURIComponent(r.to) +
+        (forced ? '&theme=' + forced : '') + '">' +
+        '<span class="st">' + esc(r.from) + '</span><em>←</em><span class="st">' + esc(r.to) + '</span>' +
+        '<span class="lgo">' + IC.chev + '</span></a>' +
+        '<button class="del" data-i="' + n + '" aria-label="امسح">×</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.del'), function (b) {
+      b.onclick = function () {
+        var saved2 = getSaved();
+        saved2.splice(parseInt(b.getAttribute('data-i'), 10), 1);
+        setSaved(saved2);
+        renderSaved();
+      };
+    });
+  }
+
   function homeHTML() {
     var metro = metroLines().map(function (l) {
       return '<a class="lcard" style="--c:' + l.color + '" href="' + lineHref(l) + '">' +
@@ -167,9 +242,13 @@
       '<div class="swaprow"><button class="swap" id="swap" aria-label="اعكس">' + IC.swap + '</button></div>' +
       '<div class="field"><span class="dot d"></span><input id="q-to" placeholder="رايح فين؟" autocomplete="off"></div>' +
       '<button class="cta" id="go">عرفني الطريق <span style="font-size:13px">←</span></button>' +
+      '<button class="savebtn" id="save" disabled>＋ احفظ المشوار في خطوطي</button>' +
       '<div class="hint">مترو · أتوبيس · ميكروباص — القاهرة والجيزة</div>' +
       '<div class="sugg" id="sugg"></div>' +
       '</div>' +
+      '<section class="sec" id="mine" hidden>' +
+      '<div class="sec-h"><h2>خطوطي</h2><span>محفوظة على جهازك</span></div>' +
+      '<div id="minelist"></div></section>' +
       '<section class="sec"><div class="sec-h"><h2>خطوط المترو</h2><span>الخطوط الثلاثة</span></div>' + metro + '</section>' +
       brtCard() +
       '<section class="sec"><div class="sec-h"><h2>دوّر على خط</h2><span>بالرقم أو بالاسم</span></div>' +
@@ -229,6 +308,29 @@
     [f, t].forEach(function (i) {
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     });
+
+    var saveBtn = document.getElementById('save');
+    function syncSave() {
+      var from = f.value.trim(), to = t.value.trim();
+      if (!from || !to) { saveBtn.disabled = true; saveBtn.textContent = '＋ احفظ المشوار في خطوطي'; return; }
+      var dup = getSaved().some(function (r) { return r.from === from && r.to === to; });
+      saveBtn.textContent = dup ? '✓ محفوظ في خطوطي' : '＋ احفظ المشوار في خطوطي';
+      saveBtn.disabled = dup;
+    }
+    saveBtn.onclick = function () {
+      var from = f.value.trim(), to = t.value.trim();
+      if (!from || !to) return;
+      var list = getSaved();
+      if (list.some(function (r) { return r.from === from && r.to === to; })) return;
+      list.unshift({ from: from, to: to });
+      setSaved(list);
+      renderSaved();
+      syncSave();
+      toast('اتحفظ في خطوطي');
+    };
+    [f, t].forEach(function (i) { i.addEventListener('input', syncSave); });
+    renderSaved();
+    syncSave();
 
     var ql = document.getElementById('q-line'), lres = document.getElementById('lres');
     ql.addEventListener('input', function () {

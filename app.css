@@ -308,3 +308,25 @@ html.dark .note.soft{background:#151E2E}
 html.dark .ftr .sign .fb{color:#9CC3FF;background:#16233A;border-color:#26395C}
 .ftr .sign .sig{font-family:'SigScript',Georgia,serif;font-style:italic;font-size:15px;line-height:1.35;color:var(--navy);opacity:.85;direction:ltr;letter-spacing:.2px}
 html.dark .ftr .sign .sig{color:#EAF1FF}
+
+/* ---- share button, saved routes, toast ---- */
+.hdr-top .dbtn + .dbtn{margin-inline-start:6px}
+.savebtn{width:100%;margin-top:8px;background:var(--ok-bg);border:1px solid var(--ok-bord);
+  color:#0F7A3D;font-family:inherit;font-size:12px;font-weight:800;border-radius:12px;padding:9px 10px;cursor:pointer}
+.savebtn:disabled{background:transparent;border:1px dashed var(--bord);color:var(--muted)}
+html.dark .savebtn{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bord)}
+html.dark .savebtn:disabled{color:#93A2BC;background:transparent;border-color:var(--bord)}
+.myrow{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.myroute{flex:1;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bord);
+  border-radius:14px;padding:11px 12px;text-decoration:none;box-shadow:var(--shadow);min-width:0}
+.myroute .st{font-size:13px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .myroute .st{color:#EAF1FF}
+.myroute em{font-style:normal;color:var(--muted);font-size:11px}
+.myroute .lgo{margin-inline-start:auto;color:var(--muted);display:flex}
+.myrow .del{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid var(--bord);
+  background:var(--card);color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.myrow .del:active{background:#FDECEB;color:#A3241F}
+#toast{position:fixed;inset-inline:16px;bottom:18px;background:#0A2A66;color:#fff;font-size:12.5px;font-weight:700;
+  text-align:center;padding:11px 14px;border-radius:12px;opacity:0;transform:translateY(8px);
+  transition:opacity .18s,transform .18s;pointer-events:none;z-index:50;max-width:420px;margin:0 auto}
+#toast.on{opacity:1;transform:none}
