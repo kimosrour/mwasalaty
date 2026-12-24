@@ -109,7 +109,7 @@
       '<div class="sign">' +
       '<div class="fbl">للتواصل مع مصمم التطبيق</div>' +
       '<a class="fba" href="https://www.facebook.com/KimoSrOurr" target="_blank" rel="noopener">' +
-      '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.29-.04-1.27-.12-2.4-.12-2.38 0-4 1.45-4 4.11v2.31H7.5V13h2.3v8h3.7z"/></svg>' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.6 15.4l.5-3.4h-3.2V9.9c0-1 .4-1.9 1.9-1.9h1.5V5.1s-1.3-.2-2.6-.2c-2.7 0-4.4 1.6-4.4 4.5V12H7.6v3.4h2.7v8.1c.6.1 1.1.1 1.7.1s1.2 0 1.7-.1v-8.1h2.9z"/></svg>' +
       '<span>Kimo SrOur</span></a>' +
       '</div>' +
       '</footer>';
